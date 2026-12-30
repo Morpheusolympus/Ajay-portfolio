@@ -29,7 +29,7 @@ The settings are in `wrangler.jsonc`. In Cloudflare, open Workers & Pages, choos
 
 From then on, every push to `main` builds the site and puts it live.
 
-Set the build variable `SITE_URL` to the site's full address (for example `https://example.com`), so link previews find their picture.
+The site's address is in `vite.config.js`, so link previews find their picture. If the site gets its own domain, change it there or set the build variable `SITE_URL`.
 
 ## Change the content
 
