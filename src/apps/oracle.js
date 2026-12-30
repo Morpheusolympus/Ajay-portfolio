@@ -49,7 +49,13 @@ export function start(el, env) {
   const set = (g, m) => { const [c, ic] = m ? MOOD[m] : ['#c3b7a6', 'minus']; $(g, '.mood circle').setAttribute('fill', c); $(g, '.mood g').innerHTML = glyph(ic, 12); };
   const at = (i) => (i < 0 ? [230, 202] : [WHO[i][3], WHO[i][4]]);
   const count = () => { const c = { yes: 0, maybe: 0, no: 0 }; for (const k in moods) if (moods[k]) c[moods[k]]++; for (const k in c) $(el, `.t.${k} i`).textContent = c[k]; };
-  const bubble = (i, m, text) => { const [x, y] = at(i), w = text.length * 7.7 + 24, up = y > 200, bx = Math.max(w / 2 + 4, Math.min(456 - w / 2, x + (x < 200 ? 24 : x > 260 ? -24 : 0))), by = up ? y - 62 : y + 78; says.innerHTML = `<g class="say" transform="translate(${bx} ${by})"><rect x="${-w / 2}" y="-15" width="${w}" height="30" fill="${MOOD[m][0]}"/><text y="5"${m === 'maybe' ? '' : ' class="lt"'}>${esc(text)}</text></g>`; };
+  const bubble = (i, m, text) => {
+    const [x, y] = at(i), up = y > 200;
+    says.innerHTML = `<g class="say"><rect y="-15" height="30" fill="${MOOD[m][0]}"/><text y="5"${m === 'maybe' ? '' : ' class="lt"'}>${esc(text)}</text></g>`;
+    const g = $(says, 'g'), w = ($(g, 'text').getComputedTextLength?.() || text.length * 9) + 24, r = $(g, 'rect');
+    r.setAttribute('x', -w / 2); r.setAttribute('width', w);
+    g.setAttribute('transform', `translate(${Math.max(w / 2 + 4, Math.min(456 - w / 2, x + (x < 200 ? 24 : x > 260 ? -24 : 0)))} ${up ? y - 62 : y + 78})`);
+  };
   const send = async ([a, b, m, text], wait) => {
     const [x0, y0] = at(a), [x1, y1] = at(b), cx = (x0 + x1) / 2 + (y1 - y0) * 0.16, cy = (y0 + y1) / 2 - (x1 - x0) * 0.16; trails.innerHTML = `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}"/>`; post.hidden = false; post.removeAttribute('hidden');
     for (let i = 0; i <= 14; i++) { const u = i / 14, v = 1 - u; post.setAttribute('transform', `translate(${v * v * x0 + 2 * v * u * cx + u * u * x1} ${v * v * y0 + 2 * v * u * cy + u * u * y1})`); await wait(0.045); }
