@@ -47,7 +47,8 @@ export function makePlan(widths) {
       if (e.l) {
         const [a, b] = !wide && e.far ? seg[2] : seg.reduce((m, s) => (Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]) > Math.hypot(m[1][0] - m[0][0], m[1][1] - m[0][1]) + 1 ? s : m)), level = Math.abs(a[1] - b[1]) < 1;
         const tall = !wide && !level && e.l.length > 18;
-        words.push(`<text class="pl-l" x="${((a[0] + b[0]) / 2 + (level ? 0 : tall ? 0 : 7)).toFixed(1)}" y="${((a[1] + b[1]) / 2 + (level ? (e.far && !wide ? 15 : -6) : 4.5)).toFixed(1)}" text-anchor="${level || tall ? 'middle' : 'start'}"${tall ? ` transform="rotate(90 ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}) translate(0 -11)"` : ''}>${esc(e.l)}</text>`);
+        const fits = !level || size(e.l, 'b', 13) + 4 < Math.abs(a[0] - b[0]);
+        if (fits) words.push(`<text class="pl-l" x="${((a[0] + b[0]) / 2 + (level ? 0 : tall ? 0 : 7)).toFixed(1)}" y="${((a[1] + b[1]) / 2 + (level ? (e.far && !wide ? 4.5 : -6) : 4.5)).toFixed(1)}" text-anchor="${level || tall ? 'middle' : 'start'}"${tall ? ` transform="rotate(90 ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}) translate(0 -11)"` : ''}>${esc(e.l)}</text>`);
         if (tall) bounds.r = Math.max(bounds.r, a[0] + 20);
       }
       return `<g class="pl-e ${kind}"><path class="pl-w" d="${path}"/>${kind === 'sig' ? '' : `<path class="pl-p" d="${path}"/>`}${tip(...seg.at(-1), c)}${e.both ? tip(pts[1], pts[0], c) : ''}</g>`;
