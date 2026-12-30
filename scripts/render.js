@@ -12,9 +12,12 @@ import * as oracle from '../src/apps/oracle.js';
 import * as rag from '../src/apps/rag.js';
 import * as track from '../src/apps/track.js';
 import * as jev from '../src/apps/jev.js';
+import { makePlan } from '../src/apps/plan.js';
+import { design } from '../src/design.js';
 import { icon } from '../src/apps/kit.js';
 
 const widths = JSON.parse(fs.readFileSync(new URL('./widths.json', import.meta.url)));
+const plan = makePlan(JSON.parse(fs.readFileSync(new URL('./plan-widths.json', import.meta.url))));
 const scenes = { ...a, ...b, ...cc, ...dd };
 const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -38,7 +41,9 @@ const caption = (t, h) => `<p class="cap"><b>${esc(t)}</b><span>${esc(h)}</span>
 const by = Object.fromEntries(c.projects.map((p) => [p.id, p]));
 const no = (p) => String(c.projects.indexOf(p) + 1);
 const head = (p, colour, cls = '', extra = '') => block(colour, `head ${cls}`, `<p class="where"><i>${no(p)}</i>${esc(p.where)}</p>${big('h2', p.title, `${p.id}-t`)}<p class="blurb">${esc(p.blurb)}</p><ul class="tools" aria-label="Built with">${p.tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}`);
-const job = (p, inner, cls = '') => `<section class="job ${cls}" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet">${inner}</div></section>`;
+const PLAN = { 'food-delivery': 'sky', 'gcp-architecture': 'yellow', attribution: 'green', warehouse: 'pink', scraping: 'sky', 'knowledge-graph': 'orange', 'rag-assistant': 'cream' };
+const sheet = (p) => (design[p.id] ? block(PLAN[p.id], 's12 plan', plan(design[p.id], `${p.id}-d`), 'div', 'data-plan') : '');
+const job = (p, inner, cls = '') => `<section class="job ${cls}" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet">${inner}${sheet(p)}</div></section>`;
 const lead = (dir) => `<div class="lead-cable ${dir}" aria-hidden="true"></div>`;
 
 const race = (cls) => block('coal', `race ${cls}`, `${px('race', 'Two machines in a race. The top one lights 36 lamps one by one in 12.5 seconds. The bottom one lights three panels in 1.3 seconds.')}<div class="score"><p><span>36 calls</span>${live('race', 'say', '12.5 s')}</p><p><span>3 batches</span>${live('race', 'say2', '1.3 s')}</p></div>`);

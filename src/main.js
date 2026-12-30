@@ -7,6 +7,7 @@ import * as oracle from './apps/oracle.js';
 import * as rag from './apps/rag.js';
 import * as jev from './apps/jev.js';
 import * as track from './apps/track.js';
+import * as plan from './apps/plan.js';
 import * as reveal from './reveal.js';
 
 const $ = (q) => document.querySelector(q), $$ = (q) => document.querySelectorAll(q);
@@ -19,6 +20,7 @@ if (detailed) {
   $$('[data-track]').forEach((el) => track.start(el, env));
 }
 
+$$('[data-plan]').forEach((el) => { try { plan.start(el, env); } catch (e) { console.error('plan', e); } });
 try { reveal.start(still); } catch (e) { console.error(e); }
 
 // buttons that work a machine
