@@ -18,24 +18,18 @@ npm run build     # writes dist/
 npm run preview   # serves dist/ locally
 ```
 
-## Put it on Cloudflare Pages
+## Put it on Cloudflare
 
-Connect this repository in Cloudflare (Workers & Pages, Create, Pages, Connect to Git) and use:
+The settings are in `wrangler.jsonc`. In Cloudflare, open Workers & Pages, choose Create application, then GitHub, and pick this repository:
 
 | Setting | Value |
 | --- | --- |
-| Framework preset | None |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` (already filled in) |
 
-Or upload a build from your computer:
+From then on, every push to `main` builds the site and puts it live.
 
-```bash
-npm run build
-npx wrangler pages deploy dist
-```
-
-Once you have your own domain, add a variable `SITE_URL` with its full address (for example `https://example.com`) in the Pages settings, so link previews point there. Until then the build uses the address Cloudflare gives it.
+Set the build variable `SITE_URL` to the site's full address (for example `https://example.com`), so link previews find their picture.
 
 ## Change the content
 

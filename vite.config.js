@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 import { renderBody, renderHead } from './scripts/render.js';
 
-// Cloudflare Pages sets CF_PAGES_URL. Set SITE_URL once you have your own domain.
-const site = process.env.SITE_URL || process.env.CF_PAGES_URL || '';
+// The site's full address, used for link previews.
+const site = process.env.SITE_URL || '';
 
 export default defineConfig({
   base: './',
