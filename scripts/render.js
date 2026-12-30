@@ -14,6 +14,8 @@ import * as track from '../src/apps/track.js';
 import * as jev from '../src/apps/jev.js';
 import { makePlan } from '../src/apps/plan.js';
 import { design } from '../src/design.js';
+import * as bench from '../src/apps/bench.js';
+import * as sql from '../src/sql.js';
 import { icon } from '../src/apps/kit.js';
 
 const widths = JSON.parse(fs.readFileSync(new URL('./widths.json', import.meta.url)));
@@ -41,9 +43,9 @@ const caption = (t, h) => `<p class="cap"><b>${esc(t)}</b><span>${esc(h)}</span>
 const by = Object.fromEntries(c.projects.map((p) => [p.id, p]));
 const no = (p) => String(c.projects.indexOf(p) + 1);
 const head = (p, colour, cls = '', extra = '') => block(colour, `head ${cls}`, `<p class="where"><i>${no(p)}</i>${esc(p.where)}</p>${big('h2', p.title, `${p.id}-t`)}<p class="blurb">${esc(p.blurb)}</p><ul class="tools" aria-label="Built with">${p.tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}`);
-const PLAN = { 'food-delivery': 'sky', 'gcp-architecture': 'yellow', attribution: 'green', warehouse: 'pink', scraping: 'sky', 'knowledge-graph': 'orange', 'rag-assistant': 'cream' };
-const sheet = (p) => (design[p.id] ? block(PLAN[p.id], 's12 plan', plan(design[p.id], `${p.id}-d`), 'div', 'data-plan') : '');
-const job = (p, inner, cls = '') => `<section class="job ${cls}" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet">${inner}${sheet(p)}</div></section>`;
+const PLAN = { champoracle: 'sky', 'food-delivery': 'sky', 'gcp-architecture': 'yellow', attribution: 'green', warehouse: 'pink', scraping: 'sky', 'knowledge-graph': 'orange', 'rag-assistant': 'cream' };
+const sheet = (p) => (design[p.id] ? block(PLAN[p.id], 's12 plan', plan(design[p.id], `${p.id}-d`), 'div', `data-plan id="${p.id}-design"`) : '');
+const job = (p, inner, cls = '', after = '') => `<section class="job ${cls}" id="${p.id}" aria-labelledby="${p.id}-t"><div class="sheet">${inner}${sheet(p)}${after}</div></section>`;
 const lead = (dir) => `<div class="lead-cable ${dir}" aria-hidden="true"></div>`;
 
 const race = (cls) => block('coal', `race ${cls}`, `${px('race', 'Two machines in a race. The top one lights 36 lamps one by one in 12.5 seconds. The bottom one lights three panels in 1.3 seconds.')}<div class="score"><p><span>36 calls</span>${live('race', 'say', '12.5 s')}</p><p><span>3 batches</span>${live('race', 'say2', '1.3 s')}</p></div>`);
@@ -93,7 +95,7 @@ const P = {
     ${block('yellow', 's4', `${step(p.steps[0], 0)}<p class="ask">Who gets the credit for this sale?</p><div class="chips pick" role="group" aria-label="Way of sharing credit">${['First touch', 'Last touch', 'Even split'].map((t, i) => `<button type="button" class="chip" data-for="register" data-n="${i}" aria-pressed="${i === 2}">${t}</button>`).join('')}</div><p class="key"><i style="--c:#dc3f2c"></i>Ads <i style="--c:#f7d417"></i>Email <i style="--c:#3b78de"></i>Search</p><p class="fine">Made-up sale, three common ways to share it.</p>`)}
     ${block('sky', 's3 mid-px', px('sieve', 'Rows of data fall through three sieves. Bad rows are thrown out into a red bin.'))}${block('cream', 's5', `${step(p.steps[1], 1)}${px('gauges', 'Three dials for acquisition cost, lifetime value and return on ad spend.')}${step(p.steps[2], 2)}`)}`),
   warehouse: (p) => job(p, `${block('orange', 'pic tall s5', px('tower', 'A cut open warehouse with three floors: a brown jumble, silver boxes in rows, and gold boxes around one gold crate. A lift carries boxes up.', 'big-px', { key: 'tower' }))}
-    <div class="s7 stackcol">${head(p, 'yellow', '')}${block('cream', '', `${pick('tower', ['Bronze', 'Silver', 'Gold'], 'Floor')}${panes('tower', p.steps.map((s) => step(s)))}`)}</div>`, 'flip'),
+    <div class="s7 stackcol">${head(p, 'yellow', '')}${block('cream', '', `${pick('tower', ['Bronze', 'Silver', 'Gold'], 'Floor')}${panes('tower', p.steps.map((s) => step(s)))}`)}</div>`, 'flip', block('cream', 's12 plan wq', bench.repairs(sql.repair), 'div', 'id="warehouse-sql"') + block('yellow', 's12 plan wq', bench.questions(sql.ask))),
 };
 
 const usedAt = (skill) => c.projects.filter((p) => p.tools.includes(skill));
@@ -123,7 +125,8 @@ export function renderBody() {
   ${c.numbers.map((n, i) => block(['green', 'orange', 'pink'][i], `result s4`, `${px(['alarm', 'packs', 'watch'][i], ['A ringing alarm clock.', 'A tall stack of small parcels becomes three big ones.', 'A stopwatch.'][i])}<h2><b>${esc(n.big).replace('&gt;', '<i>to</i>')}</b> <small>${esc(n.unit)}</small><span>${esc(n.title)}</span></h2><p>${esc(n.text)}</p>`)).join('')}
 </div></section>
 
-<section class="index" id="work" aria-labelledby="work-t"><div class="sheet">${block('cream', 's12', `<header>${big('h2', [`${count} projects`], 'work-t')}<p>Each one has its own machine. Drag the solid ones to turn them, press the buttons, pull the ships and people around. The records inside are made up.</p></header>
+<section class="index" id="work" aria-labelledby="work-t"><div class="sheet">${block('cream', 's12', `<header>${big('h2', [`${count} projects`], 'work-t')}<p>Each one has its own machine. Drag the solid ones to turn them, press the buttons, pull the ships and people around. The records inside are made up.</p>
+  <p class="wq-short"><b>Short on time?</b> ${c.shortcuts.map(([t, h]) => `<a href="#${h}">${esc(t)}</a>`).join('')}</p></header>
   <ol class="disks">${c.projects.map((p) => `<li><a class="disk ${TINT[p.id]}" href="#${p.id}"><i></i><span><strong>${esc(p.name)}</strong>${esc(p.line)}</span></a></li>`).join('')}</ol>`)}</div></section>
 ${c.projects.map((p, i) => P[p.id](p) + (i < c.projects.length - 1 ? lead(i % 2 ? 'l' : 'r') : '')).join('')}
 

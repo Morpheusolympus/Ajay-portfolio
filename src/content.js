@@ -196,6 +196,9 @@ export const projects = [
   },
 ];
 
+/** Straight to the parts that show the most, for a reader with two minutes. */
+export const shortcuts = [['SQL on real rows', 'warehouse-sql'], ['A daily pipeline’s design', 'food-delivery-design'], ['What one model call goes through', 'champoracle-design'], ['Answers with sources', 'rag-assistant-design']];
+
 export const experience = [
   {
     company: 'Champion Infometrics',

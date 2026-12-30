@@ -1,5 +1,5 @@
 /**
- * The system design sheet of each data engineering project.
+ * The system design sheets.
  *
  * parts      one entry per numbered box: what it does
  * why        the choices, and what they were weighed against
@@ -16,6 +16,62 @@
 const note = true;
 
 export const design = {
+  champoracle: {
+    title: 'One question to a model, kept cheap and checked',
+    context: 'ChampOracle asks a decision model many small questions, one for every simulated buyer and every choice. Together they get slow and costly, and now and then an answer comes back broken. So no feature talks to the model on its own. They all go through the same gate.',
+    wide: [6, 2], tall: [2, 6],
+    nodes: [
+      { id: 'ui', icon: 'chat', name: 'Vue app', sub: 'brief and campaign go in', c: 'cream', w: [0, 0], t: [0, 0] },
+      { id: 'api', icon: 'gear', name: 'Flask API', sub: 'about 300 endpoints', c: 'sky', w: [1, 0], t: [1, 0] },
+      { id: 'kg', icon: 'link', name: 'Neo4j', sub: 'people, companies, events', c: 'violet', w: [2, 0], t: [1, 1] },
+      { id: 'sim', icon: 'people', name: 'Simulation', sub: 'buyers react in rounds', c: 'green', w: [3, 0], t: [0, 1] },
+      { id: 'ask', icon: 'target', name: 'Typed question', sub: 'buyers, committee, ad checks', c: 'orange', w: [4, 0], t: [0, 2] },
+      { id: 'cache', icon: 'db', name: 'Cache', sub: 'asked before?', c: 'yellow', w: [0, 1], t: [1, 2] },
+      { id: 'cap', icon: 'coin', name: 'Budget', sub: 'monthly cap, cost logged', c: 'yellow', w: [1, 1], t: [1, 3] },
+      { id: 'batch', icon: 'layers', name: 'Batch', sub: 'many questions, one trip', c: 'yellow', w: [2, 1], t: [0, 3] },
+      { id: 'jev', icon: 'spark', name: 'Jev', sub: 'odds for every answer', c: 'violet', w: [3, 1], t: [0, 4] },
+      { id: 'chk', icon: 'check', name: 'Schema check', sub: 'is it the right shape?', c: 'green', w: [4, 1], t: [1, 4] },
+      { id: 'fc', icon: 'gauge', name: 'Forecast', sub: 'odds of a reply, of signing', c: 'cream', w: [5, 1], t: [1, 5] },
+      { id: 'real', icon: 'flag', name: 'Real results', sub: 'what the campaign did', c: 'cream', w: [5, 0], t: [0, 5] },
+    ],
+    edges: [
+      { a: 'ui', b: 'api', w: 'r l', t: 'r l' }, { a: 'api', b: 'kg', w: 'r l', t: 'b t' }, { a: 'kg', b: 'sim', w: 'r l', t: 'l r' }, { a: 'sim', b: 'ask', w: 'r l', t: 'b t' },
+      { a: 'ask', b: 'cache', w: 'b t', t: 'r l' }, { a: 'cache', b: 'cap', w: 'r l', t: 'b t' }, { a: 'cap', b: 'batch', w: 'r l', t: 'l r' }, { a: 'batch', b: 'jev', w: 'r l', t: 'b t' }, { a: 'jev', b: 'chk', w: 'r l', t: 'r l' }, { a: 'chk', b: 'fc', w: 'r l', t: 'b t' },
+      { a: 'real', b: 'fc', kind: 'sig', l: 'corrects', w: 'b t', t: 'r l' },
+    ],
+    parts: [
+      ['Vue app', 'Where someone uploads what they know about the people, the market and the campaign.'],
+      ['Flask API', 'About 300 REST endpoints in 28 modules, one way in for every feature.'],
+      ['Neo4j', 'A language model finds the people, companies and events in the brief. They are stored with a time on every fact.'],
+      ['Simulation', 'Built by teammates on CAMEL-AI and OASIS. The people in the graph become buyers who read, reply and change their minds.'],
+      ['Typed question', 'Not a prompt that hopes for a good answer. It says what is being judged and which answers are possible.'],
+      ['Cache', 'The same question about the same text already has an answer. It comes back free.'],
+      ['Budget', 'Tokens and cost are counted per feature. At the monthly cap, new requests stop with a clear message.'],
+      ['Batch', 'Questions that wait together travel together.'],
+      ['Jev', 'TypeSafe’s decision model. It can’t chat. It returns a probability for every possible answer.'],
+      ['Schema check', 'Every answer is validated before any feature may use it.'],
+      ['Forecast', 'The committee’s odds of signing and the scores that the autopilot tries to improve.'],
+      ['Real results', 'When the campaign has run, its real numbers go back in and adjust the next forecast.'],
+    ],
+    why: [
+      { t: 'Odds, not essays', x: 'Code can compare 0.58 with 0.24. It can’t compare two paragraphs. A typed answer also can’t wander off.' },
+      { t: 'One gate for every feature', x: 'Cost, retries and checks are written once. A new feature gets all of them without asking.' },
+      { t: 'Only people from the graph', x: 'A simulated buyer exists because the brief mentions them, so nobody in the room is made up by the model.' },
+      { t: 'The order matters', x: 'Free checks come first. The cache is asked before the budget, and the budget before the model.', note },
+    ],
+    safe: [
+      { t: 'Busy isn’t broken', x: 'A busy reply is tried again after a pause. A wrong request isn’t, because it would fail the same way twice.' },
+      { t: 'A long run can stop', x: 'State is kept after each round, so a run can be picked up again and played back.' },
+      { t: 'Every call leaves a trace', x: 'Calls are logged with their cost, so a result can be explained afterwards. 12 of 12 live feature checks passed.' },
+      { t: 'Is the forecast any good?', x: 'Keep a set of past campaigns with known results and score each version against it before switching. Good odds match how often things really happen.', note },
+    ],
+    fast: [
+      { t: '36 calls became 3', x: 'Batching took one test panel from 12.5 seconds to 1.3. The questions didn’t change, only the number of trips.' },
+      { t: 'The cheapest call is none', x: 'Look at the same email twice and the second look costs nothing and doesn’t wait.' },
+      { t: 'The cache key says it all', x: 'Text, question and model version belong in the key together. Leave one out and an old answer comes back for a new question.', note },
+      { t: 'Batches have a best size', x: 'Too small wastes trips. Too large makes one failure expensive, so a failed batch can be split and sent again in halves.', note },
+    ],
+  },
   'food-delivery': {
     title: 'One day of orders, from file to report',
     context: 'Orders arrive once a day as a raw CSV file, and the report is daily too. So nothing has to be live, but nobody should have to start a job, move a file or wonder which day has been loaded.',

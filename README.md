@@ -38,6 +38,7 @@ All the words are in `src/content.js`: name, projects, experience, skills, certi
 - A skill turns into a raised key when its name also appears in a project's `tools` list or in `corizoTools`.
 - `detailed` in the same file switches ChampOracle, Lake Tide, the knowledge graph and the assistant between a long version with working demos and a short version. The long words are in `src/detail.js`.
 - The system design sheets (drawing, choices, failures, optimization) are in `src/design.js`. An entry with `note: true` shows as "Design note": reasoning, not something the project is said to do. The drawings are made by `src/apps/plan.js` at build time.
+- `src/sql.js` holds the warehouse SQL, its before and after rows, and the four questions with their results. The rows and figures come from the sample files, so change them only with the query.
 - Colours are at the top of `src/style.css`.
 - The photo is `src/ajay-karthik.webp`, a cutout on a transparent background.
 
