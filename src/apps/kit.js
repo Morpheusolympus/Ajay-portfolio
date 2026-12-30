@@ -60,7 +60,7 @@ export function portrait(seed, shirt = '#3b78de') {
   const n = [...String(seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), skin = SKIN[n % 5], hair = HAIR[(n >>> 3) % 6], cut = CUT[(n >>> 6) % 7], extra = (n >>> 9) % 4;
   const p = (c, d) => `<path fill="${c}" d="${path(d)}"/>`;
   return p(shirt, '2 11 10 3,1 12 12 2') + p(skin, '6 9 2 3,4 2 6 8,3 5 8 2') + p(hair, cut) + p('#232022', '5 5 1 2,8 5 1 2') + p('#b0503c', '6 8 2 1')
-    + (extra === 1 ? p('#232022', '4 4 3 1,7 4 3 1,4 7 3 1,7 7 3 1,4 5 1 2,9 5 1 2') : extra === 2 ? p(hair, '4 8 6 2,6 8 2 1') + p('#b0503c', '6 8 2 1') : '');
+    + (extra === 1 ? p('#fff6e4', '4 5 2 2,8 5 2 2') + p('#232022', '3 4 8 1,5 5 1 2,8 5 1 2') : extra === 2 ? p(hair, '4 8 6 2,6 8 2 1') + p('#b0503c', '6 8 2 1') : '');
 }
 /** A round portrait badge, centred on 0, 0. */
 export const badge = (seed, r, ring) => `<circle r="${r}" fill="${ring}"/><circle r="${r - 3}" fill="#fff6e4"/><g transform="translate(${-r * 0.78} ${-r * 0.86}) scale(${(r * 1.56) / 14})" shape-rendering="crispEdges">${portrait(seed, ring)}</g>`;
