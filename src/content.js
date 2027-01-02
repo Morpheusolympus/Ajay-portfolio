@@ -21,6 +21,7 @@ export const person = {
   email: 'ajaykarthik.ldn@gmail.com',
   github: 'https://github.com/ajaykarthikpogula0101',
   linkedin: 'https://linkedin.com/in/ajay-karthik-p-86770a247',
+  resume: 'Ajay-Karthik-Pogula-Resume.pdf', // in public/
 };
 
 export const meta = {

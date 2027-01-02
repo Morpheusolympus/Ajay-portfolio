@@ -106,6 +106,7 @@ const TINT = { champoracle: 'orange', 'lake-tide': 'blue', 'knowledge-graph': 'v
 export function renderBody() {
   const { person } = c, count = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][c.projects.length];
   const out = (href, label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${href}" rel="me noopener" target="_blank">${label}</a>`;
+  const resume = (label, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="./${person.resume}" type="application/pdf" download>${label}</a>`;
   const first = c.skills[0].items[0];
   return `
 <a class="skip" href="#main">Skip to the content</a>
@@ -116,9 +117,9 @@ export function renderBody() {
     <svg class="sticker db" viewBox="0 0 60 66" aria-hidden="true"><path class="o" d="M30 2c15 0 27 5 27 12v38c0 7-12 12-27 12S3 59 3 52V14C3 7 15 2 30 2z"/><path class="f" d="M30 5c13 0 24 4 24 9v38c0 5-11 9-24 9S6 57 6 52V14c0-5 11-9 24-9z"/><path class="l" d="M6 14c0 5 11 9 24 9s24-4 24-9M6 27c0 5 11 9 24 9s24-4 24-9"/><path class="k" d="M20 40h4v6h-4zM36 40h4v6h-4zM21 50q9 7 18 0"/></svg></div>
     <div class="card">${big('h1', person.nameLines)}<p class="role">${esc(person.role)}</p>
     <dl><div><dt>Based in</dt><dd>${esc(person.place)}</dd></div><div><dt>Working at</dt><dd>Champion Infometrics</dd></div><div><dt>Certified</dt><dd>Google Cloud</dd></div></dl>
-    <ul class="links"><li>${out(person.github, `${icon('cut')}GitHub`)}</li><li>${out(person.linkedin, `${icon('people')}LinkedIn`)}</li><li><a href="#contact">${icon('mail')}Email</a></li></ul></div>`)}
+    <ul class="links"><li>${out(person.github, `${icon('cut')}GitHub`)}</li><li>${out(person.linkedin, `${icon('people')}LinkedIn`)}</li><li><a href="#contact">${icon('mail')}Email</a></li><li>${resume(`${icon('down')}Resume`)}</li></ul></div>`)}
   <a class="b cream tube s4" href="#work" aria-label="See the work">${px('tube', '')}<span class="big" style="--ems:${ems(c.hero.hello)}">${c.hero.hello.map((l) => `<span>${esc(l)}</span>`).join(' ')}</span></a>
-  ${block('yellow', 'about s12', `<div class="tell">${big('h2', c.hero.title)}<p>${esc(c.hero.lead)}</p><p>${esc(c.hero.now)}</p><p class="acts"><a class="btn" href="#work">See the work</a><a class="btn line" href="#contact">Get in touch</a></p></div>${px('boot', 'An old desktop computer with a keyboard and a mug. It says hello and loads nine jobs. Its screen follows your pointer.', 'break')}`)}
+  ${block('yellow', 'about s12', `<div class="tell">${big('h2', c.hero.title)}<p>${esc(c.hero.lead)}</p><p>${esc(c.hero.now)}</p><p class="acts"><a class="btn" href="#work">See the work</a><a class="btn line" href="#contact">Get in touch</a>${resume('Download resume', 'btn line')}</p></div>${px('boot', 'An old desktop computer with a keyboard and a mug. It says hello and loads nine jobs. Its screen follows your pointer.', 'break')}`)}
 </div></section>
 
 <section class="numbers" aria-label="Three results"><div class="sheet">
@@ -146,7 +147,7 @@ ${c.projects.map((p, i) => P[p.id](p) + (i < c.projects.length - 1 ? lead(i % 2 
 
 <section class="contact" id="contact" aria-labelledby="contact-t"><div class="sheet">${block('blue', 's12', `<div class="tell">${big('h2', c.contact.title, 'contact-t')}<p>${esc(c.contact.text)}</p>
   <p class="mail"><a href="mailto:${person.email}">${person.email.replace('@', '<wbr>@')}</a></p>
-  <p class="acts"><button type="button" class="btn" id="copy" data-email="${person.email}">Copy address</button>${out(person.github, 'GitHub', 'btn line')}${out(person.linkedin, 'LinkedIn', 'btn line')}</p></div>${px('mailbox', 'A blue mailbox. A letter slides in and the flag goes up.', 'break', { key: 'mail' })}`)}</div></section>
+  <p class="acts"><button type="button" class="btn" id="copy" data-email="${person.email}">Copy address</button>${out(person.github, 'GitHub', 'btn line')}${out(person.linkedin, 'LinkedIn', 'btn line')}${resume('Download resume', 'btn line')}</p></div>${px('mailbox', 'A blue mailbox. A letter slides in and the flag goes up.', 'break', { key: 'mail' })}`)}</div></section>
 </main>
 <footer><p>${esc(person.name)}, ${esc(person.role)}, ${esc(person.place)}</p><a href="#top">Back to the top</a></footer>`;
 }

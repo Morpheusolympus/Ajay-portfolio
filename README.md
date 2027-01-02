@@ -40,6 +40,7 @@ All the words are in `src/content.js`: name, projects, experience, skills, certi
 - The system design sheets (drawing, choices, failures, optimization) are in `src/design.js`. An entry with `note: true` shows as "Design note": reasoning, not something the project is said to do. The drawings are made by `src/apps/plan.js` at build time.
 - `src/sql.js` holds the warehouse SQL, its before and after rows, and the four questions with their results. The rows and figures come from the sample files, so change them only with the query.
 - Colours are at the top of `src/style.css`.
+- The resume behind the download buttons is `public/Ajay-Karthik-Pogula-Resume.pdf`. Replace the file, keeping its name, to update it.
 - The photo is `src/ajay-karthik.webp`, a cutout on a transparent background.
 
 ## How it works
